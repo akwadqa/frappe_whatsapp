@@ -28,6 +28,7 @@
   "sample",
   "column_break_tbvf",
   "footer",
+  "requires_qr_code",
   "section_break_wu2vp",
   "buttons"
  ],
@@ -155,6 +156,13 @@
    "fieldtype": "Table",
    "label": "Buttons",
    "options": "WhatsApp Button"
+  },
+  {
+   "default": "0",
+   "description": "For a confirmation template: the guest's QR code is sent with it and a ticket is issued.",
+   "fieldname": "requires_qr_code",
+   "fieldtype": "Check",
+   "label": "Requires QR Code"
   },
   {
    "fieldname": "section_break_wu2vp",
