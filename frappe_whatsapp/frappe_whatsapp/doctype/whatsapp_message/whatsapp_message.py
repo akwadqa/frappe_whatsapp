@@ -9,6 +9,7 @@ from frappe.model.document import Document
 from frappe.integrations.utils import make_post_request
 
 from frappe_whatsapp.utils import get_whatsapp_account, format_number
+from frappe_whatsapp.utils.template_variables import FORMATS, formatted_value, is_formatted_field
 
 class WhatsAppMessage(Document):
     def validate(self):
@@ -408,7 +409,7 @@ class WhatsAppMessage(Document):
             field_name = field_name.strip()
             value = custom_values.get(field_name)
             if value in (None, "") and source_doc is not None:
-                value = source_doc.get_formatted(field_name)
+                value = self.get_source_value(source_doc, field_name, template)
             if value in (None, ""):
                 frappe.throw(
                     _("Template {0}: no value for variable {{{{{1}}}}} ({2}) in {3} {4}").format(
@@ -422,6 +423,22 @@ class WhatsAppMessage(Document):
                 )
             values.append(str(value))
         return values
+
+    @staticmethod
+    def get_source_value(source_doc, field_name, template):
+        """A plain field gives Frappe's formatted value; "field:format" (e.g. date:day, time:12h)
+        gives readable text in the template's language (see utils/template_variables.py)."""
+        if not is_formatted_field(field_name):
+            return source_doc.get_formatted(field_name)
+        try:
+            return formatted_value(source_doc, field_name, template.language_code)
+        except ValueError:
+            frappe.throw(
+                _("Template {0}: unknown format in {1}. Use one of: {2}").format(
+                    template.name, field_name, ", ".join(FORMATS)
+                ),
+                title=_("Invalid template variable"),
+            )
 
     def get_template_source_doc(self, template):
         """The document the template's variables come from, or None when the message has no reference."""
