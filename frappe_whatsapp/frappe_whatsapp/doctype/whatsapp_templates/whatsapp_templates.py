@@ -12,17 +12,6 @@ from frappe.integrations.utils import make_post_request, make_request
 from frappe.desk.form.utils import get_pdf_link
 from frappe_whatsapp.utils import get_whatsapp_account
 
-# What update_template sends to Meta. A change to any other field is saved locally only.
-META_FIELDS = ("template", "sample_values", "header_type", "header", "sample", "footer")
-BUTTON_FIELDS = (
-    "button_type", "button_label", "phone_number", "website_url", "url_type", "example_url", "flow_id", "flow",
-)
-
-
-def _button_values(doc):
-    return [tuple(button.get(field) for field in BUTTON_FIELDS) for button in doc.get("buttons") or []]
-
-
 class WhatsAppTemplates(Document):  # nosemgrep: frappe-modifying-but-not-committing-other-method -- get_settings() sets self._token/_url/_version/_business_id/_app_id/_headers as in-memory scratch for the outbound Meta HTTP call; they are not DocType fields and must not be persisted
     """Create whatsapp template."""
 
@@ -32,25 +21,12 @@ class WhatsAppTemplates(Document):  # nosemgrep: frappe-modifying-but-not-commit
             lang_code = frappe.db.get_value("Language", self.language) or "en"
             self.language_code = lang_code.replace("-", "_")
 
-        # Fields that only live here (e.g. Field names) are saved without calling Meta, so an approved
-        # template is not resubmitted for review.
-        sync_to_meta = self.is_new() or self.meta_fields_changed()
-
-        if sync_to_meta and self.header_type in ["IMAGE", "DOCUMENT", "VIDEO"] and self.sample:
+        if self.header_type in ["IMAGE", "DOCUMENT", "VIDEO"] and self.sample:
             self.get_session_id(self.sample)
             self.get_media_id(self.sample)
 
-        if sync_to_meta and not self.is_new():
+        if not self.is_new():
             self.update_template()
-
-    def meta_fields_changed(self):
-        """True when a field that update_template sends to Meta differs from the saved record."""
-        before = self.get_doc_before_save()
-        if not before:
-            return True
-        if any(self.get(field) != before.get(field) for field in META_FIELDS):
-            return True
-        return _button_values(self) != _button_values(before)
 
     def set_whatsapp_account(self):
         """Set whatsapp account to default if missing"""

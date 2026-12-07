@@ -91,32 +91,6 @@ class TestWhatsAppTemplates(IntegrationTestCase):
         doc.validate()
         self.assertTrue(len(doc.language_code) > 0)
 
-    @patch("frappe_whatsapp.frappe_whatsapp.doctype.whatsapp_templates.whatsapp_templates.make_request")
-    @patch("frappe_whatsapp.frappe_whatsapp.doctype.whatsapp_templates.whatsapp_templates.make_post_request")
-    def test_local_field_change_does_not_call_meta(self, mock_post, mock_request):
-        """Saving only Field names keeps the approved template untouched on Meta."""
-        doc = self._make_template_without_hooks(template_name="test_tmpl_local_only", sample_values="X")
-        doc.field_names = "date:day"
-        doc.save(ignore_permissions=True)
-
-        mock_post.assert_not_called()
-        mock_request.assert_not_called()
-        self.assertEqual(frappe.db.get_value("WhatsApp Templates", doc.name, "field_names"), "date:day")
-        self.assertEqual(frappe.db.get_value("WhatsApp Templates", doc.name, "status"), "APPROVED")
-
-    @patch("frappe_whatsapp.frappe_whatsapp.doctype.whatsapp_templates.whatsapp_templates.make_request")
-    @patch("frappe_whatsapp.frappe_whatsapp.doctype.whatsapp_templates.whatsapp_templates.make_post_request")
-    def test_body_change_is_sent_to_meta(self, mock_post, mock_request):
-        """Changing the template text still updates the template on Meta."""
-        mock_post.return_value = {"success": True}
-        mock_request.return_value = {"status": "PENDING"}
-        doc = self._make_template_without_hooks(template_name="test_tmpl_body_change", sample_values="X")
-        doc.template = "Hi {{1}}"
-        doc.save(ignore_permissions=True)
-
-        self.assertTrue(mock_post.called)
-        self.assertEqual(doc.status, "PENDING")
-
     def test_set_whatsapp_account_default(self):
         """Test whatsapp_account is set to default if missing."""
         doc = self._make_template_without_hooks(
