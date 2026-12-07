@@ -146,7 +146,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Field names to replace the value in templates",
+   "description": "Comma separated, one per {{n}} in order. Add a format to a Date or Time field with a colon: date:day (الجمعة / Friday), date:long (18 ديسمبر / 18 December), time:12h (4 مساءً / 4 PM). Example: date:day,date:long,time:12h,location_name",
    "fieldname": "field_names",
    "fieldtype": "Small Text",
    "label": "Field names"
@@ -178,7 +178,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-12 00:16:09.525461",
+ "modified": "2026-12-07 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Frappe Whatsapp",
  "name": "WhatsApp Templates",
